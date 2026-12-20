@@ -1,0 +1,55 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/operations
+    username: operations
+    password: operations
+    hikari:
+      connection-timeout: 5000
+  jdbc:
+    template:
+      query-timeout: 5s
+  sql:
+    init:
+      mode: always
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      properties:
+        max.block.ms: 5000
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: posting-processor
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  artemis:
+    broker-url: tcp://localhost:61616?callTimeout=5000
+    user: artemis
+    password: artemis
+  webservices:
+    path: /services
+
+# Every wait has a limit: a publish that the broker does not accept within this time fails the request.
+app:
+  messaging:
+    publish-timeout: 5s
+
+# The downstream screening service, called for SCREENED- accounts; the tests play it.
+  screening:
+    url: http://localhost:8090
+    timeout: 10s
+
+# Fault injection for the demonstration: accounts whose identifier starts with a prefix
+# are processed with a delay, dropped, posted with a wrong amount or posted without deduplication.
+  faults:
+    delayed-prefix: SLOW-
+    delay: 7s
+    dropped-prefix: LOST-
+    misapplied-prefix: MISAPPLIED-
+    non-idempotent-prefix: NONIDEMPOTENT-
+    screened-prefix: SCREENED-

@@ -1,0 +1,31 @@
+# Open components for the reference implementation. One broker at a time:
+#   docker compose --profile kafka up -d   (PostgreSQL + Kafka)
+#   docker compose --profile jms up -d     (PostgreSQL + ActiveMQ Artemis)
+# Ports are published on the loopback interface only: the demo credentials never face the network.
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: operations
+      POSTGRES_USER: operations
+      POSTGRES_PASSWORD: operations
+    ports: ["127.0.0.1:5432:5432"]
+    mem_limit: 256m
+
+  kafka:
+    image: apache/kafka:4.4.0
+    profiles: ["kafka"]
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    ports: ["127.0.0.1:9092:9092"]
+    mem_limit: 900m
+
+  artemis:
+    image: apache/activemq-artemis:2.44.0-alpine
+    profiles: ["jms"]
+    environment:
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
+      EXTRA_ARGS: "--http-host 0.0.0.0 --relax-jolokia --java-memory 512M"
+    ports: ["127.0.0.1:61616:61616"]
+    mem_limit: 768m

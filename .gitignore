@@ -1,0 +1,15 @@
+# build output and test reports
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# logs and system files
+*.log
+.DS_Store

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>example</groupId>
+  <artifactId>tpv-tests</artifactId>
+  <version>1.0.0</version>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <citrus.version>5.2.0</citrus.version>
+    <allure.version>3.1.1</allure.version>
+    <!-- kafka (default) or jms: selects the broker component, nothing else changes -->
+    <tpv.broker>kafka</tpv.broker>
+    <tpv.groups>!fault-demo</tpv.groups>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.citrusframework</groupId>
+        <artifactId>citrus-bom</artifactId>
+        <version>${citrus.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- action-based integration engine and its JUnit Jupiter runtime -->
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-base</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-spring</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-junit-jupiter</artifactId><scope>test</scope></dependency>
+    <!-- interaction components, one module per channel -->
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-http</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-ws</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-kafka</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-jms</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-sql</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-validation-json</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.citrusframework</groupId><artifactId>citrus-validation-xml</artifactId><scope>test</scope></dependency>
+    <!-- drivers for the queue broker and the database -->
+    <dependency><groupId>org.apache.activemq</groupId><artifactId>artemis-jakarta-client</artifactId><version>2.44.0</version><scope>test</scope></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>42.7.14</version><scope>test</scope></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-params</artifactId><version>6.1.3</version><scope>test</scope></dependency>
+    <!-- step-level report -->
+    <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-junit-platform</artifactId><version>${allure.version}</version><scope>test</scope></dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration>
+          <groups>${tpv.groups}</groups>
+          <!-- last resort: no run outlives this limit, whatever hangs inside it -->
+          <forkedProcessTimeoutInSeconds>900</forkedProcessTimeoutInSeconds>
+          <systemPropertyVariables>
+            <tpv.broker>${tpv.broker}</tpv.broker>
+            <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <execution>
+            <goals><goal>integration-test</goal><goal>verify</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
